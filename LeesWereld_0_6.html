@@ -1,0 +1,354 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#183b35">
+<title>LeesWereld 0.6</title>
+<style>
+:root{--ink:#193a35;--muted:#667873;--paper:#fbfaf6;--green:#1f6b58;--mint:#e7f2ed;--line:#dce5df;--gold:#e5b95c}
+*{box-sizing:border-box}body{margin:0;background:#f2f5f2;color:#1d302c;font:16px/1.45 system-ui,-apple-system,Segoe UI,sans-serif}
+header{background:linear-gradient(125deg,#183b35,#276b58);color:white;padding:22px 18px 26px}
+.head{max-width:980px;margin:auto;display:flex;align-items:center;justify-content:space-between;gap:12px}
+.brand{font-size:25px;font-weight:800;letter-spacing:-.6px}.sub{opacity:.82;font-size:13px}
+.pill{border:1px solid #ffffff55;border-radius:99px;padding:7px 11px;font-size:12px}
+main{max-width:980px;margin:18px auto;padding:0 14px 40px;display:grid;grid-template-columns:300px 1fr;gap:16px}
+.panel{background:white;border:1px solid var(--line);border-radius:18px;padding:17px;box-shadow:0 3px 14px #183b3508}
+h2{font-size:17px;margin:0 0 12px;color:var(--ink)}h3{font-size:14px;margin:16px 0 7px;color:var(--ink)}
+.muted{color:var(--muted);font-size:13px}
+.actions{display:grid;gap:9px}
+button,.filebtn{border:0;border-radius:12px;background:var(--green);color:white;padding:12px 14px;font:600 14px system-ui;cursor:pointer;text-align:center}
+button.secondary,.filebtn.secondary{background:var(--mint);color:var(--ink);border:1px solid #d5e6dd}
+button:disabled{opacity:.45;cursor:not-allowed}
+input[type=file]{display:none}
+select{width:100%;border:1px solid var(--line);border-radius:10px;padding:10px;background:white;color:#1d302c;font:14px system-ui}
+input[type=range]{width:100%;accent-color:var(--green)}
+.status{padding:10px 12px;border-radius:10px;background:#f4f7f4;color:#4f625b;font-size:12px;margin-top:12px;min-height:40px}
+.booktop{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.bookname{font-weight:700;color:var(--ink)}
+.reader{margin-top:13px;background:var(--paper);border:1px solid #eee9dc;border-radius:14px;min-height:420px;padding:22px 20px;position:relative}
+.reader.empty{display:grid;place-items:center;text-align:center;color:#83918b}
+.placeholder{max-width:330px}.placeholder .symbol{font-size:44px;margin-bottom:8px}
+.page-text{font-family:Georgia,serif;font-size:19px;line-height:1.9;color:#282d29;white-space:normal}
+.line{display:block;border-radius:6px;padding:1px 5px;margin:2px 0;cursor:pointer;-webkit-user-select:none;user-select:none;touch-action:manipulation}
+.line:hover,.line.active{background:#e5f1e9;outline:1px solid #c5dfd0}
+.word{display:inline;cursor:pointer;border-radius:3px;-webkit-user-select:none;user-select:none;touch-action:manipulation}.word:hover{background:#ffe9a8}
+.tools{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.tools button{padding:9px 12px;font-size:13px}
+.translation{margin-top:12px;border:1px solid #e8d8a8;background:#fff9e8;border-radius:12px;padding:12px;display:none}
+.translation strong{display:block;color:#70541b;margin-bottom:3px}
+.wordlist{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.wordchip{border:1px solid var(--line);border-radius:20px;padding:5px 9px;background:#fff;font-size:12px;cursor:pointer}
+.footer{font-size:11px;color:#77847e;margin-top:14px}
+#cameraModal{display:none;position:fixed;inset:0;background:#071713ed;z-index:5;padding:16px;align-items:center;justify-content:center}
+.camcard{width:min(600px,100%);background:white;border-radius:18px;padding:14px}
+#video{width:100%;max-height:65vh;object-fit:contain;background:#111;border-radius:12px}
+.camrow{display:flex;gap:8px;margin-top:10px}.camrow button{flex:1}
+@media(max-width:720px){main{grid-template-columns:1fr;margin-top:12px}.reader{min-height:360px;padding:17px}.page-text{font-size:18px}.head{align-items:flex-start}}
+</style>
+</head>
+<body>
+<header><div class="head"><div><div class="brand">📖 LeesWereld</div><div class="sub">Lees, luister en ontdek woorden in een andere taal</div></div><div class="pill">Proefversie · 0.6</div></div></header>
+<main>
+<section class="panel">
+<h2>Mijn boek toevoegen</h2>
+<div class="actions">
+<label class="filebtn" for="imageInput">📷 Foto / scan van een bladzijde</label>
+<input id="imageInput" type="file" accept="image/*" capture="environment">
+<label class="filebtn secondary" for="pdfInput">📚 Boek uploaden (PDF)</label>
+<input id="pdfInput" type="file" accept="application/pdf">
+<label class="filebtn secondary" for="epubInput">📘 E-book uploaden (EPUB)</label>
+<input id="epubInput" type="file" accept=".epub,application/epub+zip">
+<button class="secondary" id="cameraBtn">Open camera</button>
+</div>
+<div class="status" id="status">Kies een foto of PDF om te beginnen. Voor tekstherkenning en vertaling is een internetverbinding nodig.</div>
+<h3>Vertalen naar</h3>
+<select id="targetLang">
+<option value="es" selected>Spaans</option><option value="nl">Nederlands</option><option value="en">Engels</option><option value="fr">Frans</option><option value="de">Duits</option><option value="it">Italiaans</option><option value="pt">Portugees</option>
+</select>
+<h3>Voorleessnelheid</h3>
+<input id="rate" type="range" min=".65" max="1.25" step=".05" value="1">
+<div class="muted"><span id="rateVal">1,00×</span> · Tik op een regel om die voor te lezen.</div>
+<h3>Mijn woorden</h3>
+<div class="muted">Tik op een woord in de tekst. Je vertaling verschijnt hier. Bewaar nuttige woorden hieronder.</div>
+<div class="wordlist" id="savedWords"><span class="muted">Nog geen woorden opgeslagen.</span></div>
+<div class="footer">Bestanden worden in deze proefversie alleen in deze sessie verwerkt. Er is nog geen account of cloudbibliotheek.</div>
+</section>
+<section class="panel">
+<div class="booktop"><div><div class="bookname" id="bookName">Nog geen boek geopend</div><div class="muted" id="pageInfo">Pagina —</div></div><div class="tools" style="margin:0"><button class="secondary" id="stopBtn" disabled>■ Stop</button></div></div>
+<div class="reader empty" id="reader">
+<div class="placeholder"><div class="symbol">📄</div><strong>Je leesvenster</strong><p class="muted">Na het scannen of uploaden verschijnt de herkende tekst hier. Tik op een regel om te luisteren of op een woord voor de vertaling.</p></div>
+</div>
+<div class="tools">
+<button id="prevBtn" class="secondary" disabled>← Vorige</button><button id="nextBtn" class="secondary" disabled>Volgende →</button>
+<button id="readAllBtn" class="secondary" disabled>▶ Hele pagina</button>
+</div>
+<div class="translation" id="translation"><strong id="translationWord">Woord</strong><span id="translationText"></span><div class="tools"><button id="speakWord" class="secondary">🔊 Uitspreken</button><button id="saveWord" class="secondary">＋ Bewaar woord</button></div></div>
+</section>
+</main>
+<div id="cameraModal"><div class="camcard"><h2>Bladzijde fotograferen</h2><video id="video" autoplay playsinline></video><div class="camrow"><button id="takePhoto">Maak foto</button><button id="closeCamera" class="secondary">Sluiten</button></div><canvas id="canvas" hidden></canvas></div></div>
+<script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
+<script>
+const $=id=>document.getElementById(id);
+window.addEventListener('error',e=>{
+ const status=$('status');
+ if(status)status.textContent='Technische fout in LeesWereld: '+(e.message||'onbekende JavaScript-fout');
+});
+window.addEventListener('unhandledrejection',e=>{
+ const status=$('status');
+ if(status)status.textContent='Een onderdeel kon niet worden gestart: '+(e.reason?.message||String(e.reason||'onbekende fout'));
+});
+let pages=[],pageIndex=0,activeLine='',currentWord='',cameraStream=null,saved=[];
+const setStatus=t=>$('status').textContent=t;
+$('rate').addEventListener('input',e=>$('rateVal').textContent=Number(e.target.value).toFixed(2).replace('.',',')+'×');
+function renderPage(){
+ const p=pages[pageIndex]; if(!p)return;
+ $('bookName').textContent=p.name; $('pageInfo').textContent=`Pagina ${pageIndex+1} van ${pages.length}`;
+ $('reader').classList.remove('empty');
+ $('reader').innerHTML='<div class="page-text" id="pageText"></div>';
+ const root=$('pageText');
+ p.lines.forEach((line,i)=>{
+  const el=document.createElement('span');el.className='line';el.dataset.index=i;
+  line.split(/(\s+)/).forEach(w=>{
+   if(!w.trim()){el.append(document.createTextNode(w));return}
+   const word=document.createElement('span');word.className='word';word.textContent=w;el.append(word);
+  });
+  root.append(el);
+ });
+ root.onclick=ev=>{
+  const wordEl=ev.target.closest?.('.word');
+  if(wordEl){
+   ev.preventDefault();
+   const clean=wordEl.textContent.replace(/^[^\p{L}\p{N}]+|[^\p{L}\p{N}]+$/gu,'');
+   if(clean)translateWord(clean);
+   return;
+  }
+  const lineEl=ev.target.closest?.('.line');
+  if(lineEl)speak(p.lines[Number(lineEl.dataset.index)]||lineEl.textContent,lineEl);
+ };
+ $('prevBtn').disabled=pageIndex===0;$('nextBtn').disabled=pageIndex===pages.length-1;
+ $('readAllBtn').disabled=false;$('stopBtn').disabled=true;
+}
+let availableVoices=[];
+let speechQueueToken=0;
+function loadVoices(){
+ try{
+  const engine=window.speechSynthesis;
+  availableVoices=engine&&typeof engine.getVoices==='function'?(engine.getVoices()||[]):[];
+ }catch(err){availableVoices=[]}
+}
+try{
+ if(window.speechSynthesis){
+  loadVoices();
+  if(typeof window.speechSynthesis.addEventListener==='function')window.speechSynthesis.addEventListener('voiceschanged',loadVoices);
+  else window.speechSynthesis.onvoiceschanged=loadVoices;
+ }
+}catch(err){}
+function languageForSpeech(code){
+ const c=(code||'').toLowerCase();
+ if(c.startsWith('es'))return'es-ES';
+ if(c.startsWith('nl'))return'nl-NL';
+ if(c.startsWith('fr'))return'fr-FR';
+ if(c.startsWith('de'))return'de-DE';
+ if(c.startsWith('it'))return'it-IT';
+ if(c.startsWith('pt'))return'pt-PT';
+ return'en-US';
+}
+function speak(text,el,onDone){
+ if(!window.speechSynthesis||typeof window.speechSynthesis.speak!=='function'||typeof window.SpeechSynthesisUtterance!=='function'){
+  setStatus('Voorlezen wordt niet ondersteund in deze browser. Open LeesWereld in Google Chrome.');return;
+ }
+ const clean=(text||'').trim();
+ if(!clean){setStatus('Geen tekst om voor te lezen.');return}
+ const token=++speechQueueToken;
+ const engine=window.speechSynthesis;
+ engine.cancel();
+ try{engine.resume()}catch(_){}
+ document.querySelectorAll('.line.active').forEach(x=>x.classList.remove('active'));
+ if(el)el.classList.add('active');
+ const u=new window.SpeechSynthesisUtterance(clean);
+ u.lang=languageForSpeech(pages[pageIndex]?.lang);
+ u.rate=Number($('rate').value)||1;
+ const prefix=u.lang.toLowerCase().split('-')[0];
+ const voice=availableVoices.find(v=>(v.lang||'').toLowerCase().startsWith(prefix));
+ if(voice)u.voice=voice;
+ u.onstart=()=>{if(token===speechQueueToken){$('stopBtn').disabled=false;setStatus('Voorlezen…')}};
+ u.onerror=ev=>{
+  if(token!==speechQueueToken)return;
+  if(el)el.classList.remove('active');
+  $('stopBtn').disabled=true;
+  setStatus('Voorlezen lukt niet ('+(ev.error||'spraakfout')+'). Controleer op Android: Instellingen → Algemeen beheer → Tekst-naar-spraak, installeer een spraakstem en controleer het mediavolume. Open de app in Chrome.');
+ };
+ u.onend=()=>{
+  if(token!==speechQueueToken)return;
+  if(el)el.classList.remove('active');
+  $('stopBtn').disabled=true;
+  if(onDone)onDone();
+  else setStatus('Voorlezen klaar.');
+ };
+ try{
+  // Android Chrome can need a short pause after cancel() before a new utterance.
+  window.setTimeout(()=>{
+   try{
+    engine.speak(u);
+    setStatus('Spraakopdracht verzonden…');
+   }catch(err){
+    if(el)el.classList.remove('active');
+    $('stopBtn').disabled=true;
+    setStatus('Android kon de spraak niet starten: '+(err.message||'onbekende fout'));
+   }
+  },80);
+ }catch(err){
+  if(el)el.classList.remove('active');
+  $('stopBtn').disabled=true;
+  setStatus('Android kon de spraak niet starten: '+(err.message||'onbekende fout'));
+ }
+}
+function detectLang(text){
+ const t=text.toLowerCase();
+ if(/[¿¡ñáéíóú]/.test(t)||/\b(el|los|las|una|uno|que|con|del|por|para|está|se|como|agua|mar)\b/.test(t))return'es-ES';
+ if(/\b(the|and|with|this|that|you|for)\b/.test(t))return'en-US';
+ if(/\b(le|la|les|des|avec|pour|est|une)\b/.test(t))return'fr-FR';
+ if(/\b(der|die|das|und|ist|nicht|mit)\b/.test(t))return'de-DE';
+ if(/\b(il|lo|gli|che|una|per|non)\b/.test(t))return'it-IT';
+ if(/\b(de|het|een|van|voor|niet|dat)\b/.test(t))return'nl-NL';
+ return'en-US';
+}
+async function prepareImage(file){
+ const img=await createImageBitmap(file);
+ const scale=Math.min(2.5,Math.max(1.5,2200/Math.max(img.width,img.height)));
+ const c=document.createElement('canvas');c.width=Math.round(img.width*scale);c.height=Math.round(img.height*scale);
+ const ctx=c.getContext('2d',{willReadFrequently:true});ctx.drawImage(img,0,0,c.width,c.height);
+ const data=ctx.getImageData(0,0,c.width,c.height);
+ for(let i=0;i<data.data.length;i+=4){
+  const gray=0.299*data.data[i]+0.587*data.data[i+1]+0.114*data.data[i+2];
+  const contrast=Math.max(0,Math.min(255,(gray-128)*1.28+128));
+  data.data[i]=data.data[i+1]=data.data[i+2]=contrast;
+ }
+ ctx.putImageData(data,0,0);return c;
+}
+async function ocrImage(file,name){
+ setStatus('Foto verbeteren en tekst herkennen… Houd deze pagina open.');
+ try{
+  const prepared=await prepareImage(file);
+  const result=await Tesseract.recognize(prepared,'eng+spa+nld+fra+deu+ita+por',{
+   logger:m=>{if(m.status==='recognizing text')setStatus('Tekst herkennen… '+Math.round((m.progress||0)*100)+'%')},
+   tessedit_pageseg_mode:'6',preserve_interword_spaces:'1'
+  });
+  addPageText(result.data.text,name);
+ }catch(e){setStatus('Tekstherkenning mislukt: '+e.message)}
+}
+function addPageText(text,name,lang){
+ const lines=text.split(/\r?\n/).map(x=>x.trim()).filter(Boolean);
+ if(!lines.length){setStatus('Geen tekst herkend. Probeer een scherpere foto met goed licht.');return}
+ pages.push({name,lines,lang:lang||detectLang(text)});pageIndex=pages.length-1;renderPage();setStatus('Klaar. Tik op een regel om te luisteren of op een woord om te vertalen.');
+}
+$('imageInput').addEventListener('change',e=>{const f=e.target.files[0];if(f)ocrImage(f,f.name);e.target.value=''});
+$('pdfInput').addEventListener('change',async e=>{
+ const f=e.target.files[0];if(!f)return;
+ try{
+  setStatus('PDF openen…');pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+  const pdf=await pdfjsLib.getDocument({data:await f.arrayBuffer()}).promise;
+  for(let n=1;n<=pdf.numPages;n++){
+   setStatus(`PDF verwerken: pagina ${n} van ${pdf.numPages}…`);
+   const page=await pdf.getPage(n),vp=page.getViewport({scale:1.7}),canvas=document.createElement('canvas'),ctx=canvas.getContext('2d');
+   canvas.width=vp.width;canvas.height=vp.height;await page.render({canvasContext:ctx,viewport:vp}).promise;
+   const blob=await new Promise(r=>canvas.toBlob(r,'image/png'));
+   const result=await Tesseract.recognize(blob,'eng+spa+nld+fra+deu+ita+por');
+   addPageText(result.data.text,`${f.name} · pagina ${n}`);
+  }
+  setStatus(`PDF verwerkt: ${pdf.numPages} pagina('s).`);
+ }catch(err){setStatus('PDF kon niet worden verwerkt: '+err.message)}
+ e.target.value='';
+});
+$('epubInput').addEventListener('change',async e=>{
+ const file=e.target.files[0];if(!file)return;
+ try{
+  setStatus('EPUB openen en hoofdstukken uitlezen…');
+  const zip=await JSZip.loadAsync(file);
+  const containerFile=zip.file('META-INF/container.xml');
+  if(!containerFile)throw new Error('Geen geldige EPUB-container gevonden.');
+  const containerXml=new DOMParser().parseFromString(await containerFile.async('text'),'application/xml');
+  const opfPath=containerXml.getElementsByTagName('rootfile')[0]?.getAttribute('full-path');
+  if(!opfPath)throw new Error('Boekstructuur niet gevonden.');
+  const opfText=await zip.file(opfPath)?.async('text');if(!opfText)throw new Error('Boekinhoud ontbreekt.');
+  const opf=new DOMParser().parseFromString(opfText,'application/xml');
+  const base=opfPath.includes('/')?opfPath.slice(0,opfPath.lastIndexOf('/')+1):'';
+  const manifest=new Map();
+  [...opf.getElementsByTagName('item')].forEach(item=>manifest.set(item.getAttribute('id'),item.getAttribute('href')));
+  const spine=[...opf.getElementsByTagName('itemref')];
+  let added=0;
+  for(let i=0;i<spine.length;i++){
+   const href=manifest.get(spine[i].getAttribute('idref'));if(!href)continue;
+   const path=(base+decodeURIComponent(href)).replace(/\\/g,'/');
+   const entry=zip.file(path);if(!entry)continue;
+   const doc=new DOMParser().parseFromString(await entry.async('text'),'text/html');
+   const blocks=[...doc.querySelectorAll('h1,h2,h3,p,li,blockquote')];
+   const lines=blocks.map(el=>el.textContent.replace(/\\s+/g,' ').trim()).filter(t=>t.length>1);
+   if(lines.length){pages.push({name:file.name+' · hoofdstuk '+(added+1),lines,lang:detectLang(lines.join(' '))});added++}
+   setStatus('EPUB lezen… hoofdstuk '+(i+1)+' van '+spine.length);
+  }
+  if(!added)throw new Error('Geen leesbare teksthoofdstukken gevonden.');
+  pageIndex=pages.length-added;renderPage();
+  setStatus('EPUB geopend: '+added+' hoofdstuk(ken). Tik op een regel of woord.');
+ }catch(err){setStatus('EPUB kon niet worden geopend: '+err.message)}
+ e.target.value='';
+});
+$('prevBtn').onclick=()=>{if(pageIndex>0){pageIndex--;renderPage()}};
+$('nextBtn').onclick=()=>{if(pageIndex<pages.length-1){pageIndex++;renderPage()}};
+$('readAllBtn').onclick=()=>{if(!pages[pageIndex])return;const lines=pages[pageIndex].lines.slice();let i=0;const next=()=>{if(i>=lines.length){setStatus('Pagina is voorgelezen.');return}speak(lines[i++],null,next)};next()};
+$('stopBtn').onclick=()=>{if('speechSynthesis' in window)window.speechSynthesis.cancel();document.querySelectorAll('.line.active').forEach(x=>x.classList.remove('active'));$('stopBtn').disabled=true;setStatus('Voorlezen gestopt.')};
+async function translateWord(word){
+ if(!word)return;
+ currentWord=word;
+ $('translation').style.display='block';
+ $('translationWord').textContent=word;
+ $('translationText').textContent='Vertaling ophalen…';
+ setStatus('Woord aangeklikt: vertaling wordt opgehaald…');
+ try{
+  const source=(pages[pageIndex]?.lang||'en').slice(0,2).toLowerCase();
+  let target=$('targetLang').value.toLowerCase();
+  // The default target is Spanish. When the source page is also Spanish,
+  // switch to Dutch so a Spanish word still gets a useful translation.
+  if(source===target){
+   target=source==='es'?'nl':'es';
+   $('targetLang').value=target;
+  }
+  const q=encodeURIComponent(word);
+  let translated='';
+  const myMemory=`https://api.mymemory.translated.net/get?q=${q}&langpair=${source}|${target}`;
+  try{
+   const r=await fetch(myMemory,{headers:{'Accept':'application/json'}});
+   if(r.ok){
+    const j=await r.json();
+    if(j.responseStatus===200)translated=(j.responseData?.translatedText||'').trim();
+   }
+  }catch(_){}
+  if(!translated){
+   const google=`https://translate.googleapis.com/translate_a/single?client=gtx&sl=${source}&tl=${target}&dt=t&q=${q}`;
+   const r=await fetch(google,{headers:{'Accept':'application/json'}});
+   if(!r.ok)throw new Error('vertaaldienst niet bereikbaar');
+   const j=await r.json();
+   translated=Array.isArray(j?.[0])?j[0].map(part=>part?.[0]||'').join('').trim():'';
+  }
+  $('translationText').textContent=translated||'Geen vertaling gevonden. Probeer een ander woord of controleer je internetverbinding.';
+  setStatus(translated?'Vertaling klaar.':'Geen vertaling ontvangen.');
+ }catch(e){
+  $('translationText').textContent='Vertaling niet beschikbaar. Controleer je internetverbinding en probeer opnieuw.';
+  setStatus('Vertalen mislukt: '+(e.message||'netwerkfout'));
+ }
+}
+$('speakWord').onclick=()=>speak(currentWord);
+$('saveWord').onclick=()=>{if(!currentWord)return;if(!saved.some(x=>x.word===currentWord)){saved.push({word:currentWord,translation:$('translationText').textContent});renderSaved()}};
+function renderSaved(){$('savedWords').innerHTML='';saved.forEach(x=>{const b=document.createElement('button');b.className='wordchip';b.textContent=x.word+' — '+x.translation;b.onclick=()=>translateWord(x.word);$('savedWords').append(b)})}
+$('cameraBtn').onclick=async()=>{
+ try{cameraStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'}},audio:false});$('video').srcObject=cameraStream;$('cameraModal').style.display='flex'}
+ catch(e){setStatus('Camera niet beschikbaar. Gebruik Foto / scan of controleer de cameratoestemming.')}
+};
+function closeCam(){if(cameraStream)cameraStream.getTracks().forEach(t=>t.stop());cameraStream=null;$('cameraModal').style.display='none'}
+$('closeCamera').onclick=closeCam;
+$('takePhoto').onclick=()=>{$('canvas').width=$('video').videoWidth;$('canvas').height=$('video').videoHeight;$('canvas').getContext('2d').drawImage($('video'),0,0);$('canvas').toBlob(blob=>{closeCam();ocrImage(blob,'Camerafoto')},'image/jpeg',.92)};
+</script>
+</body></html>
